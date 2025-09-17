@@ -34,6 +34,7 @@ public class FurnitureObjectPane extends Pane {
 
         List<Button> furnitureButtons = List.of(chairButton, couchButton, bedButton, tableButton);
 
+        // hier setzen wir groesse fur furniture buttons
         furnitureButtons.forEach(btn -> {
             btn.setPrefSize(80, 80);
             btn.getStyleClass().add("tool-button");
@@ -46,11 +47,14 @@ public class FurnitureObjectPane extends Pane {
 
         getChildren().add(furnitureBox);
 
+        // hier erstellen wir ein Popup mit verschiedenen Möbelstücken
+        // die Zahl (count) bestimmt, wie viele Varianten angezeigt werden
         Popup chairPopup = createImagePopup("/img/FurnitureObjektsPane/Stuhl/Stuhl", 3);
         Popup sofaPopup = createImagePopup("/img/FurnitureObjektsPane/Sofa_Sessel/Sofa", 5);
         Popup bedPopup = createImagePopup("/img/FurnitureObjektsPane/Bett/Bett", 6);
         Popup tablePopup = createImagePopup("/img/FurnitureObjektsPane/Tisch/Tisch", 3);
 
+        // Event Listener: beim Klick wird das Popup neben dem Button angezeigt
         chairButton.setOnAction(e -> togglePopupWithStyle(chairPopup, chairButton, -100));
         couchButton.setOnAction(e -> togglePopupWithStyle(sofaPopup, couchButton, -100));
         bedButton.setOnAction(e -> togglePopupWithStyle(bedPopup, bedButton, -100));
@@ -58,6 +62,8 @@ public class FurnitureObjectPane extends Pane {
 
     }
 
+    // diese Methode erstellt ein Popup mit mehreren Bild-Buttons
+    // basePath = Bildpfad ohne Nummer, count = wie viele Varianten
     private Popup createImagePopup(String basePath, int count) {
         Popup popup = new Popup();
         VBox box = new VBox(5);
@@ -75,21 +81,21 @@ public class FurnitureObjectPane extends Pane {
             btn.setGraphic(iv);
             btn.getStyleClass().add("pop-up-button");
 
-            /* ⬇️ NEU: Drag & Drop starten */
+            // Drag & Drop starten (Möbel auf Canvas ziehen)
             btn.setOnDragDetected(ev -> {
-                Dragboard db = btn.startDragAndDrop(TransferMode.COPY);
-                ClipboardContent cc = new ClipboardContent();
+                Dragboard db = btn.startDragAndDrop(TransferMode.COPY); // ein Buffer für Drag & Drop
+                ClipboardContent cc = new ClipboardContent(); // die Infos, die man überträgt (hier der Bildpfad)
                 cc.putString(path); // Identifikator ablegen
                 db.setContent(cc);
 
-                // schöners «превью-призрак»
+                // // Schöne transparente Vorschau beim Ziehen
                 SnapshotParameters sp = new SnapshotParameters();
                 sp.setFill(Color.TRANSPARENT);
                 db.setDragView(iv.snapshot(sp, null));
                 ev.consume();
             });
 
-            /* bisherige Klick-Auswahl (beibehalten) */
+            // ein kleines Preview-Bild beim Ziehen
             btn.setOnAction(e -> {
                 System.out.println("Gewählt: " + path);
                 popup.hide();
@@ -100,6 +106,7 @@ public class FurnitureObjectPane extends Pane {
         return popup;
     }
 
+    // setzt ein Icon-Bild auf einen Button
     private void setIcon(Button button, String iconPath) {
         Image icon = new Image(getClass().getResourceAsStream(iconPath));
         ImageView view = new ImageView(icon);
@@ -108,6 +115,7 @@ public class FurnitureObjectPane extends Pane {
         button.setGraphic(view);
     }
 
+    // zeigt oder versteckt ein Popup mit Style-Änderung am Button
     private void togglePopupWithStyle(Popup popup, Button button, double xOffset) {
         if (!popup.isShowing()) {
             Bounds bounds = button.localToScreen(button.getBoundsInLocal());

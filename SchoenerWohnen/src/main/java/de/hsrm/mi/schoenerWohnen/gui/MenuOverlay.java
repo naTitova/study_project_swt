@@ -19,6 +19,7 @@ public class MenuOverlay extends Pane {
         Button fileButton = new Button(" File ");
         fileButton.setPrefSize(80, 60);
 
+        // menu items ist ein teil dropdown menu
         MenuItem newButton = new MenuItem("New project");
         MenuItem openButton = new MenuItem("Open");
         MenuItem saveButton = new MenuItem("Save");
@@ -27,6 +28,7 @@ public class MenuOverlay extends Pane {
         newButton.setOnAction(e -> controller.newProject());
         openButton.setOnAction(e -> controller.onOpen());
         saveButton.setOnAction(e -> controller.onSave());
+        // ein Event listiner fur einen export button
         exportButton.setOnAction(e -> {
             if (canvasPane != null) {
                 controller.onExport(canvasPane);
@@ -35,7 +37,9 @@ public class MenuOverlay extends Pane {
             }
         });
 
+        // context menu ist das ein container fur menu item
         ContextMenu fileContextMenu = new ContextMenu(newButton, openButton, saveButton, exportButton);
+        // ein Event Listener fur file buuton(der zeigt dropdown menu mit opem save usw)
         fileButton.setOnAction(e -> {
             fileContextMenu.show(fileButton, Side.BOTTOM, 0, 0);
         });

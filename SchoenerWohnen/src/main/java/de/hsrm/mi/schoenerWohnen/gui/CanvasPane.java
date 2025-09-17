@@ -23,25 +23,30 @@ import javafx.scene.layout.VBox;
 
 public class CanvasPane extends Pane {
 
+    // Map verbindet GUI-Nodes (z.B. RoomNode) mit ihrem Modellobjekt (z.B. Room)
     private final Map<Node, Object> modelMap = new HashMap<>();
 
     private ScrollPane scrollPane;
 
+    // Variablen für Hand-Drag (Pan-Modus)
     private double dragStartX, dragStartY;
     private double scrollStartHValue, scrollStartVValue;
     private Label floorLabel;
 
     public CanvasPane() {
-        // setStyle("-fx-background-color: rgb(134, 134, 134);");
+        // Hintergrund = weiß + Raster (Grid.png)
+
         setStyle("-fx-background-image: url('/img/Grid.png');" +
                 "-fx-background-repeat: repeat;" +
                 "-fx-background-size: auto;" +
                 "-fx-background-color: rgb(255, 255, 255)");
         setMinSize(5000, 5000);
 
+        // Event-Listener fürs Scrollen/Bewegen mit der Hand
         setOnMousePressed(this::handleMousePressed);
         setOnMouseDragged(this::handleMouseDragged);
 
+        // Label mit Etagenname oben links
         this.floorLabel = new Label();
         floorLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
         floorLabel.setLayoutX(10);
@@ -49,10 +54,12 @@ public class CanvasPane extends Pane {
         getChildren().add(floorLabel);
     }
 
+    // ScrollPane von außen setzen (damit Hand-Modus funktioniert)
     public void setScrollPane(ScrollPane scrollPane) {
         this.scrollPane = scrollPane;
     }
 
+    // wenn Maus gedrückt wird → Startposition merken (für Hand-Scroll)
     private void handleMousePressed(MouseEvent e) {
         if (getCursor() == Cursor.HAND && scrollPane != null) {
             dragStartX = e.getSceneX();
@@ -62,6 +69,7 @@ public class CanvasPane extends Pane {
         }
     }
 
+    // beim Ziehen → ScrollPane-Werte ändern → Inhalt verschieben
     private void handleMouseDragged(MouseEvent e) {
         if (getCursor() == Cursor.HAND && scrollPane != null) {
             double deltaX = e.getSceneX() - dragStartX;
@@ -75,27 +83,33 @@ public class CanvasPane extends Pane {
         }
     }
 
+    // Hilfsfunktion: begrenzt Scrollwerte auf 0..1
     private double clamp(double value) {
         return Math.max(0.0, Math.min(1.0, value));
     }
 
+    // Node im Pane registrieren (damit wir wissen, zu welchem Modell er gehört)
     public void registerNode(Node node, Object model) {
         modelMap.put(node, model);
     }
 
+    // gibt die Map zurück, aber man kann sie nicht ändern
     public Map<Node, Object> getModelMap() {
         return Collections.unmodifiableMap(modelMap);
     }
 
+    // entfernt Node aus GUI und Map
     public void deleteNode(Node node) {
         getChildren().remove(node);
         modelMap.remove(node);
     }
 
+    // löscht nur die Map (z.B. beim kompletten Neuaufbau)
     public void clearModelMap() {
         modelMap.clear();
     }
 
+    // aktualisiert einen bestimmten Node (wenn Modell geändert wurde)
     public void refreshNode(PlanObject obj) {
         Node node = getNodeFor(obj);
         if (node instanceof FurnitureNode fn) {
@@ -105,6 +119,7 @@ public class CanvasPane extends Pane {
         }
     }
 
+    // findet die GUI-Node für ein Modellobjekt
     public Node getNodeFor(Object model) {
         for (Map.Entry<Node, Object> entry : modelMap.entrySet()) {
             if (entry.getValue() == model) {
@@ -114,11 +129,12 @@ public class CanvasPane extends Pane {
         return null;
     }
 
+    // zeigt den Namen der Etage oben links an
     public void setFloorName(String name) {
         this.floorLabel.setText(name);
     }
 
-
+    // zeigt eine einfache Fehlermeldung als Alert
     public void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Fehler");
@@ -127,6 +143,7 @@ public class CanvasPane extends Pane {
         alert.showAndWait();
     }
 
+    // Dialog für neue Etage: fragt Breite und Höhe ab
     public boolean showFloorSizeDialog(DoubleProperty width, DoubleProperty height) {
         Dialog<ButtonType> dlg = new Dialog<>();
         dlg.setTitle("Neue Etage");
@@ -161,8 +178,8 @@ public class CanvasPane extends Pane {
 
     public boolean confirmDeleteFloor() {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION,
-            "Alle Räume, Möbel und Wände dieser Etage werden gelöscht.",
-            ButtonType.OK, ButtonType.CANCEL);
+                "Alle Räume, Möbel und Wände dieser Etage werden gelöscht.",
+                ButtonType.OK, ButtonType.CANCEL);
         a.setTitle("Etage löschen?");
         return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
